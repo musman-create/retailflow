@@ -1,0 +1,438 @@
+# RetailFlow – Inventory and Order Management System
+
+RetailFlow is a full-stack inventory and order management application built with Spring Boot and React. It provides functionality for managing products, customers, inventory and customer orders.
+
+The project also demonstrates an end-to-end DevOps implementation, including Docker containerization, AWS infrastructure management with Terraform, Jenkins CI/CD automation, application monitoring, alerting and automated database backups.
+
+## Project Objectives
+
+The main objectives of this project are to:
+
+- Build a functional inventory and order management application.
+- Develop a REST API using Spring Boot.
+- Create a responsive frontend using React.
+- Containerize the application and database using Docker.
+- Deploy the application to AWS EC2.
+- Manage existing AWS infrastructure using Terraform.
+- Automate testing and deployment with Jenkins.
+- Monitor application and infrastructure health.
+- Implement database backup and restoration procedures.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 4.1.2 |
+| Frontend | React 19, Vite |
+| Database | PostgreSQL 16 |
+| Build tools | Maven, npm |
+| Containerization | Docker, Docker Compose |
+| Cloud platform | AWS |
+| Infrastructure as Code | Terraform |
+| CI/CD | Jenkins |
+| Monitoring | Prometheus, Grafana |
+| Infrastructure metrics | Node Exporter, cAdvisor |
+| Testing | JUnit, Spring Boot Test, Vitest |
+| Version control | Git, GitHub |
+
+## Application Features
+
+### Product Management
+- Create and manage products.
+- Track product information and inventory.
+- Archive products instead of permanently deleting them.
+- Prevent archived products from being added to new orders.
+
+### Customer Management
+- Register new customers.
+- Retrieve and update customer information.
+- Maintain unique customer email addresses and phone numbers.
+
+### Order Management
+- Create and retrieve customer orders.
+- Retrieve orders by customer.
+- Update order status.
+- Support order cancellation and inventory restoration.
+- Prevent invalid order operations.
+
+### Inventory Management
+- Track stock levels.
+- Record inventory movements.
+- Maintain inventory consistency during order processing.
+
+## Project Architecture
+
+The application uses a React frontend integrated with a Spring Boot backend. PostgreSQL provides persistent data storage.
+
+The production environment runs on AWS EC2 using Docker containers.
+
+### Application architecture
+
+```text
+                 Users
+                   |
+                   v
+             React Frontend
+                   |
+                   v
+            Spring Boot API
+                   |
+                   v
+               PostgreSQL
+```
+
+### DevOps architecture
+
+```text
+                 GitHub
+                    |
+                    v
+                 Jenkins
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+     Backend Tests       Frontend Tests
+          |                   |
+          +---------+---------+
+                    |
+                    v
+             Build Docker Image
+                    |
+                    v
+             SSH Deployment
+                    |
+                    v
+                AWS EC2
+                    |
+             Docker Containers
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+     Spring Boot App       PostgreSQL
+          |
+          v
+      Monitoring
+          |
+    Prometheus/Grafana
+```
+
+## Local Development Setup
+
+### Prerequisites
+
+Install the following tools:
+
+- Java 17
+- Maven 3.9 or later
+- Node.js 22
+- npm
+- Docker
+- Docker Compose
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/musman-create/retailflow.git
+cd retailflow
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+POSTGRES_DB=retailflow
+POSTGRES_USER=retailflow
+POSTGRES_PASSWORD=replace_with_a_secure_password
+```
+
+Do not commit the `.env` file or expose database credentials.
+
+### 3. Build the Docker image
+
+The Dockerfile uses a multi-stage build to:
+
+1. Build the React frontend.
+2. Build the Spring Boot backend.
+3. Create a lightweight Java runtime image.
+
+Run:
+
+```bash
+docker build -t retailflow:1.0 .
+```
+
+### 4. Start the application
+
+```bash
+docker compose up -d
+```
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+View application logs:
+
+```bash
+docker compose logs -f app
+```
+
+### 5. Access the application
+
+| Service | Address |
+|---|---|
+| RetailFlow application | http://localhost:8085 |
+| PostgreSQL | localhost:5434 |
+
+The PostgreSQL container uses a persistent Docker volume to retain database data.
+
+### 6. Stop the application
+
+```bash
+docker compose down
+```
+
+To remove the database volume as well, use:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** Removing the volume deletes the local PostgreSQL data.
+
+## Running Tests
+
+### Backend tests
+
+From the project root:
+
+```bash
+./mvnw test
+```
+
+### Frontend tests
+
+```bash
+cd frontend
+npm ci
+npm test -- --run
+```
+
+### Frontend linting
+
+```bash
+npm run lint
+```
+
+### Frontend production build
+
+```bash
+npm run build
+```
+
+## AWS Infrastructure
+
+RetailFlow is deployed to Amazon Web Services using an EC2 instance running Amazon Linux 2023.
+
+The production environment includes:
+
+- Amazon EC2 for application hosting.
+- Docker for containerized application services.
+- PostgreSQL running in a Docker container.
+- An EC2 IAM instance profile for database backup access to S3.
+- Amazon S3 for database backups.
+- Amazon S3 for remote Terraform state storage.
+
+The existing EC2 infrastructure is managed through Terraform.
+
+## Infrastructure as Code with Terraform
+
+Terraform is used to manage the existing RetailFlow EC2 infrastructure.
+
+The configuration includes:
+
+- AWS provider configuration.
+- EC2 instance configuration.
+- Instance type and storage settings.
+- Security group association.
+- IAM instance profile association.
+- EC2 metadata service configuration.
+- S3 remote state backend.
+- State encryption and locking.
+
+The Terraform configuration also uses `prevent_destroy` to help protect the managed EC2 instance against accidental destruction.
+
+### Terraform commands
+
+Navigate to the Terraform directory:
+
+```bash
+cd terraform
+```
+
+Initialize Terraform:
+
+```bash
+terraform init
+```
+
+Validate the configuration:
+
+```bash
+terraform validate
+```
+
+Review infrastructure changes:
+
+```bash
+terraform plan
+```
+
+Apply approved infrastructure changes:
+
+```bash
+terraform apply
+```
+
+Always review the Terraform plan before applying changes.
+
+Terraform state and sensitive configuration files must not be committed to Git.
+
+## CI/CD with Jenkins
+
+Jenkins automates the RetailFlow build, testing and deployment process.
+
+The pipeline includes:
+
+1. Source code retrieval from GitHub.
+2. Backend testing using Maven.
+3. Frontend automated testing.
+4. Frontend linting and production build.
+5. Docker image creation.
+6. Secure transfer and deployment to AWS EC2.
+7. Application health verification.
+8. Deployment rollback handling if health verification fails.
+
+The Jenkins controller runs locally, while the production application runs on AWS EC2.
+
+SSH credentials are used for secure deployment communication.
+
+## Monitoring and Observability
+
+RetailFlow uses Prometheus and Grafana to monitor the production environment.
+
+The monitoring stack includes:
+
+| Component | Purpose |
+|---|---|
+| Prometheus | Metrics collection |
+| Grafana | Monitoring dashboards and visualization |
+| Node Exporter | EC2 host metrics |
+| cAdvisor | Docker container metrics |
+| Spring Boot Actuator | Application health and metrics |
+
+The application exposes health and Prometheus metrics endpoints through Spring Boot Actuator.
+
+### Application monitoring endpoints
+
+```text
+/actuator/health
+/actuator/prometheus
+```
+
+Grafana alerting is configured to notify through email when monitored application availability checks fail.
+
+## Database Backup and Recovery
+
+Automated PostgreSQL database backups are configured on the AWS EC2 environment.
+
+The backup implementation includes:
+
+- Scheduled database backups.
+- PostgreSQL database dumps.
+- Backup storage in Amazon S3.
+- Automated execution through cron.
+- Database restoration procedures.
+- Restore verification.
+
+Database recovery has been tested to verify that application data can be restored.
+
+## Security
+
+Security measures implemented in the project include:
+
+- Jenkins authentication using its own user database.
+- Jenkins authorization restricted to logged-in users.
+- Jenkins CSRF protection enabled.
+- Jenkins access restricted to localhost.
+- SSH-based deployment authentication.
+- AWS IAM instance profile for backup permissions.
+- Terraform remote state encryption.
+- Terraform state exclusion through `.gitignore`.
+- Environment variables for database credentials.
+- EC2 metadata service requiring IMDSv2 tokens.
+
+Security configurations are reviewed as the project develops.
+
+## Repository Structure
+
+```text
+retailflow/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── src/
+│   ├── main/
+│   │   ├── java/com/sanni/retailflow/
+│   │   │   ├── customer/
+│   │   │   ├── inventory/
+│   │   │   ├── order/
+│   │   │   ├── product/
+│   │   │   └── exception/
+│   │   └── resources/
+│   │
+│   └── test/
+│
+├── terraform/
+│   ├── main.tf
+│   ├── provider.tf
+│   ├── versions.tf
+│   └── .terraform.lock.hcl
+│
+├── Dockerfile
+├── docker-compose.yml
+├── pom.xml
+└── README.md
+```
+
+## Future Improvements
+
+Potential areas for further improvement include:
+
+- HTTPS and domain configuration.
+- Encryption of EC2 root EBS storage.
+- More granular Jenkins role-based authorization.
+- Additional infrastructure security checks.
+- Expanded automated integration and deployment testing.
+- Further improvements to application observability.
+
+## Project Status
+
+RetailFlow has progressed from application development to AWS deployment and DevOps automation.
+
+The project demonstrates practical experience with full-stack development, cloud infrastructure management, CI/CD automation, monitoring, security and database recovery.
+
+## Author
+
+**Musman Sanni**
+
+GitHub: https://github.com/musman-create
