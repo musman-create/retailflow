@@ -141,7 +141,19 @@ cd retailflow
 
 ### 2. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and replace the placeholder password with a secure password:
+
+```bash
+nano .env
+```
+
+The environment file contains the following variables:
 
 ```env
 POSTGRES_DB=retailflow
@@ -149,7 +161,7 @@ POSTGRES_USER=retailflow
 POSTGRES_PASSWORD=replace_with_a_secure_password
 ```
 
-Do not commit the `.env` file or expose database credentials.
+Do not commit the `.env` file or expose database credentials. The `.env` file is excluded from Git through `.gitignore`.
 
 ### 3. Build the Docker image
 
