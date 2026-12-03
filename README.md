@@ -379,6 +379,19 @@ Security measures implemented in the project include:
 - EC2 metadata service requiring IMDSv2 tokens.
 
 Security configurations are reviewed as the project develops.
+## Technical Documentation
+
+Detailed technical documentation is available in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| [System Architecture](docs/architecture.md) | Application components, system design and architecture. |
+| [AWS Infrastructure](docs/aws-infrastructure.md) | AWS environment, EC2 deployment and infrastructure configuration. |
+| [Terraform](docs/terraform.md) | Infrastructure as Code, remote state and resource management. |
+| [Jenkins CI/CD](docs/jenkins-cicd.md) | Automated testing, Docker builds and deployment pipeline. |
+| [Monitoring](docs/monitoring.md) | Prometheus, Grafana, metrics collection and alerting. |
+| [Database Backup and Restore](docs/backup-and-restore.md) | Automated PostgreSQL backups, S3 storage and recovery procedures. |
+| [Security](docs/security.md) | Application, AWS, Jenkins, IAM and infrastructure security. |
 
 ## Repository Structure
 
