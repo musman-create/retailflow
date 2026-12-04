@@ -5,6 +5,9 @@ RetailFlow is a full-stack inventory and order management application built with
 The project combines application development with an end-to-end Cloud and DevOps implementation. It is deployed on AWS EC2 using Docker, with Terraform for infrastructure management and Jenkins for automated CI/CD.
 
 The deployment includes application health checks, automated rollback, Prometheus and Grafana monitoring, email alerting, and scheduled PostgreSQL backups to Amazon S3.
+## Application Dashboard
+
+![RetailFlow Dashboard](docs/images/retailflow-dashboard.png)
 
 ## Project Highlights
 
