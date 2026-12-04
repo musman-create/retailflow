@@ -349,16 +349,11 @@ The monitoring stack includes:
 | cAdvisor | Docker container metrics |
 | Spring Boot Actuator | Application health and metrics |
 
-The application exposes health and Prometheus metrics endpoints through Spring Boot Actuator.
-
 ### Application monitoring endpoints
 
-```text
-/actuator/health
-/actuator/prometheus
-```
+Spring Boot Actuator runs on a separate internal management port (`9091`), isolated from the public application port.
 
-Grafana alerting is configured to notify through email when monitored application availability checks fail.
+Prometheus accesses application metrics internally through the Docker network, while Jenkins uses the private health endpoint for deployment verification. Health details are hidden.
 
 ## Database Backup and Recovery
 

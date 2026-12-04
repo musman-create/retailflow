@@ -90,13 +90,13 @@ The configuration includes the following monitoring targets:
 | `prometheus:9090` | Prometheus itself |
 | `node-exporter:9100` | EC2 host metrics |
 | `cadvisor:8080` | Docker container metrics |
-| `172.31.35.9:80` | RetailFlow application metrics |
+| `retailflow-aws-app:9091` | RetailFlow application metrics |
 
 The application target uses the following metrics path:
 
 `/actuator/prometheus`
 
-The application is scraped through the EC2 private IP address and port `80`.
+Prometheus scrapes the application through the shared `retailflow_default` Docker network using the container name and private management port `9091`.
 
 Prometheus collects metrics every 15 seconds.
 
@@ -104,16 +104,18 @@ Prometheus collects metrics every 15 seconds.
 
 The RetailFlow backend uses Spring Boot Actuator to expose application health and metrics information.
 
-The application provides the following endpoints:
+The application exposes the following management endpoints on a dedicated management server listening on port `9091`:
 
 | Endpoint | Purpose |
 |---|---|
-| `/actuator/health` | Application health information |
-| `/actuator/prometheus` | Prometheus-formatted metrics |
+| `http://retailflow-aws-app:9091/actuator/health` | Application health information |
+| `http://retailflow-aws-app:9091/actuator/prometheus` | Prometheus-formatted metrics |
+
+The management server is separate from the main application server on port `8085`. Port `9091` is not published to the public host interface.
 
 The Prometheus metrics endpoint is enabled through the Micrometer Prometheus registry dependency.
 
-The application exposes the required management endpoints through its Spring Boot configuration.
+Health details are hidden using `management.endpoint.health.show-details=never`.
 
 ### Metrics Collection
 
@@ -210,7 +212,7 @@ The RetailFlow application is monitored through its Spring Boot health and Prome
 The application health endpoint is:
 
 ```text
-/actuator/health
+| `http://retailflow-aws-app:9091/actuator/health` | Application health information |
 ```
 
 Prometheus monitors the application scrape target.
@@ -218,7 +220,7 @@ Prometheus monitors the application scrape target.
 The following PromQL query can be used to check whether Prometheus can successfully scrape the application:
 
 ```promql
-up{instance="172.31.35.9:80", job="retailflow-app"}
+up{job="retailflow-app"}
 ```
 
 A value of `1` indicates that the scrape target is reachable and responding successfully.

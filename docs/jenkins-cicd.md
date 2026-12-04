@@ -186,7 +186,7 @@ After deploying a new application image, Jenkins checks whether the application 
 The Spring Boot Actuator health endpoint is used for verification:
 
 ```text
-/actuator/health
+http://retailflow-aws-app:9091/actuator/health
 ```
 
 The health check helps determine whether the new application deployment has started successfully.

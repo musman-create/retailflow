@@ -196,6 +196,8 @@ The following services are bound to the EC2 loopback interface:
 | Prometheus | `127.0.0.1:9090` |
 | Grafana | `127.0.0.1:3000` |
 
+The Spring Boot management endpoints run on a separate management port (`9091`), rather than the public application port. This port is not published on the EC2 host. Prometheus and Jenkins access the endpoints internally through the production Docker network. Health endpoint details are disabled to avoid exposing sensitive application information.
+
 This prevents direct access to these host ports through the public EC2 interface.
 
 Remote dashboard access can be provided through an appropriately secured connection, such as an SSH tunnel.
