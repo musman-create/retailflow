@@ -1,8 +1,20 @@
 # RetailFlow – Inventory and Order Management System
 
-RetailFlow is a full-stack inventory and order management application built with Spring Boot and React. It provides functionality for managing products, customers, inventory and customer orders.
+RetailFlow is a full-stack inventory and order management application built with Java, Spring Boot, React and PostgreSQL.
 
-The project also demonstrates an end-to-end DevOps implementation, including Docker containerization, AWS infrastructure management with Terraform, Jenkins CI/CD automation, application monitoring, alerting and automated database backups.
+The project combines application development with an end-to-end Cloud and DevOps implementation. It is deployed on AWS EC2 using Docker, with Terraform for infrastructure management and Jenkins for automated CI/CD.
+
+The deployment includes application health checks, automated rollback, Prometheus and Grafana monitoring, email alerting, and scheduled PostgreSQL backups to Amazon S3.
+
+## Project Highlights
+
+- **Full-stack development:** REST API and responsive React frontend for managing products, customers, inventory and orders.
+- **AWS deployment:** Containerized application and PostgreSQL database running on AWS EC2.
+- **Infrastructure as Code:** Terraform manages AWS infrastructure with remote state stored in Amazon S3.
+- **Automated CI/CD:** Jenkins pipeline runs backend and frontend tests, builds Docker images and deploys application updates.
+- **Deployment reliability:** Application health checks and rollback handling.
+- **Monitoring and alerting:** Prometheus collects application and infrastructure metrics, while Grafana provides dashboards and email alerts.
+- **Database recovery:** Scheduled PostgreSQL backups stored in Amazon S3, with a tested restoration procedure.
 
 ## Project Objectives
 
@@ -68,54 +80,32 @@ The production environment runs on AWS EC2 using Docker containers.
 
 ### Application architecture
 
-```text
-                 Users
-                   |
-                   v
-             React Frontend
-                   |
-                   v
-            Spring Boot API
-                   |
-                   v
-               PostgreSQL
+```mermaid
+flowchart TD
+    U[Users] --> F[React Frontend]
+    F --> API[Spring Boot REST API]
+    API --> DB[(PostgreSQL Database)]
 ```
 
 ### DevOps architecture
 
-```text
-                 GitHub
-                    |
-                    v
-                 Jenkins
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-     Backend Tests       Frontend Tests
-          |                   |
-          +---------+---------+
-                    |
-                    v
-             Build Docker Image
-                    |
-                    v
-             SSH Deployment
-                    |
-                    v
-                AWS EC2
-                    |
-             Docker Containers
-                    |
-          +---------+----------+
-          |                    |
-          v                    v
-     Spring Boot App       PostgreSQL
-          |
-          v
-      Monitoring
-          |
-    Prometheus/Grafana
+```mermaid
+flowchart TD
+    GH[GitHub Repository] --> J[Jenkins CI/CD Pipeline]
+    J --> BT[Backend Tests]
+    J --> FT[Frontend Tests]
+    J --> TF[Terraform Validate and Plan]
+    BT --> BUILD[Build Docker Image]
+    FT --> BUILD
+    BUILD --> DEPLOY[SSH Deployment]
+    DEPLOY --> EC2[AWS EC2]
+    EC2 --> APP[Spring Boot Application]
+    EC2 --> DB[(PostgreSQL Database)]
+    APP --> PROM[Prometheus]
+    PROM --> GRAF[Grafana]
+    GRAF --> ALERT[Email Alerts]
+    DB --> BACKUP[Scheduled Database Backups]
+    BACKUP --> S3[Amazon S3]
 ```
 
 ## Local Development Setup
