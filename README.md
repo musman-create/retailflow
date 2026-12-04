@@ -341,9 +341,11 @@ The monitoring stack includes:
 
 ### Application monitoring endpoints
 
-Spring Boot Actuator runs on a separate internal management port (`9091`), isolated from the public application port.
+Spring Boot Actuator runs on a separate internal management port (`9091`), isolated from the public application port (`8085`).
 
-Prometheus accesses application metrics internally through the Docker network, while Jenkins uses the private health endpoint for deployment verification. Health details are hidden.
+Prometheus collects application metrics through the Docker network using the `/actuator/prometheus` endpoint. Jenkins uses the internal `/actuator/health` endpoint to verify application availability during deployment.
+
+The management port is not publicly published. Health details are hidden to prevent exposure of sensitive application information.
 
 ## Database Backup and Recovery
 
